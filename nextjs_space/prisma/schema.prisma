@@ -1,0 +1,481 @@
+generator client {
+    provider = "prisma-client-js"
+    output = "../node_modules/.prisma/client"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  emailVerified  DateTime?
+  hashedPassword String?
+  image          String?
+  role           String    @default("user")
+  referralCode   String?   @unique
+  referredById   String?
+  signupSource   String?
+  signupCampaign String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  accounts       Account[]
+  sessions       Session[]
+  workspaceMembers WorkspaceMember[]
+  conversations  Conversation[]
+  notifications  Notification[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  plan                 String    @default("free")
+  billingInterval      String?
+  subscriptionStatus   String    @default("none")
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  extraSeats           Int       @default(0)
+  purchasedCredits     Int       @default(0)
+  overageEnabled       Boolean   @default(false)
+  overageCapCents      Int       @default(0)
+  trialUsed            Boolean   @default(false)
+  videoAddon           Boolean   @default(false)
+  /// Jeton GitHub de l'espace, chiffré (AES-256-GCM, lib/secrets.ts). Jamais renvoyé au navigateur.
+  githubTokenEnc       String?
+  githubLogin          String?
+  /// Jeton Vercel de l'espace, chiffré (lib/secrets.ts, usage « vercel »). Jamais renvoyé au navigateur.
+  vercelTokenEnc       String?
+  vercelLogin          String?
+  vercelTeamId         String?
+  /// Routage IA choisi par l'utilisateur : auto | manual (fournisseur imposé par agent / mission).
+  routingMode          String    @default("auto")
+  /// Financement par défaut : auto | platform | byok. Figé pour toute une exécution.
+  defaultFunding       String    @default("auto")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  usageEvents   UsageEvent[]
+  creditLedger  CreditLedger[]
+  creditLots    CreditLot[]
+  reservations  CreditReservation[]
+  payments      Payment[]
+  members     WorkspaceMember[]
+  conversations Conversation[]
+  agents      Agent[]
+  executions  AgentExecution[]
+  automations Automation[]
+  providers   AiProvider[]
+  notifications Notification[]
+  videos        VideoGeneration[]
+  projectSecrets ProjectSecret[]
+}
+
+/// Coffre de secrets de l'espace (clés Supabase, Stripe…) : valeurs chiffrées, jamais montrées au modèle ni au navigateur.
+model ProjectSecret {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  valueEnc    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@unique([workspaceId, name])
+}
+
+/// Vidéos générées par l'agent Vidéo IA (option payante).
+model VideoGeneration {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  userId             String?
+  title              String
+  request            String
+  prompt             String
+  durationSec        Int
+  aspectRatio        String
+  model              String
+  status             String    @default("queued")
+  providerRequestId  String?
+  statusUrl          String?
+  responseUrl        String?
+  cloud_storage_path String?
+  isPublic           Boolean   @default(false)
+  sourceUrl          String?
+  error              String?
+  credits            Int       @default(0)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  completedAt        DateTime?
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, createdAt])
+  @@index([status])
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        String   @default("member")
+  createdAt   DateTime @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model Conversation {
+  id          String   @id @default(cuid())
+  title       String   @default("Nouvelle conversation")
+  userId      String
+  workspaceId String
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  agentId        String?
+  executionId    String?
+  tokenCount     Int?     @default(0)
+  createdAt      DateTime @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@index([conversationId])
+}
+
+model Agent {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String
+  description     String?
+  systemPrompt    String?
+  capabilities    String[]
+  tools           String[]
+  icon            String   @default("bot")
+  color           String   @default("#7C3AED")
+  isSystem        Boolean  @default(false)
+  /// Fournisseur imposé (AiProvider.id) — null = routage automatique.
+  providerId      String?
+  model           String?
+  /// auto | platform | byok
+  funding         String   @default("auto")
+  /// Politique de consommation : plafond de crédits par exécution (null = sans plafond propre).
+  maxCreditsPerRun Int?
+  workspaceId     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  executionSteps  ExecutionStep[]
+  @@unique([slug, workspaceId])
+  @@index([workspaceId])
+}
+
+model AgentExecution {
+  id          String   @id @default(cuid())
+  workspaceId String
+  title       String
+  query       String
+  status      String   @default("pending")
+  result      String?
+  qaReport    String?
+  agentIds    String[]
+  totalTokens Int      @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  steps       ExecutionStep[]
+  @@index([workspaceId])
+  @@index([status])
+}
+
+model ExecutionStep {
+  id          String   @id @default(cuid())
+  executionId String
+  agentId     String
+  order       Int
+  input       String?
+  output      String?
+  status      String   @default("pending")
+  tokenCount  Int      @default(0)
+  duration    Int?     @default(0)
+  error       String?
+  createdAt   DateTime @default(now())
+  execution   AgentExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  agent       Agent          @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  @@index([executionId])
+  @@index([agentId])
+}
+
+model Automation {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  schedule    String?
+  enabled     Boolean  @default(false)
+  agentIds    String[]
+  actions     String?
+  lastRunAt   DateTime?
+  nextRunAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  jobs        AutomationJob[]
+  @@index([workspaceId])
+}
+
+model AutomationJob {
+  id           String   @id @default(cuid())
+  automationId String
+  status       String   @default("pending")
+  result       String?
+  error        String?
+  lockedAt     DateTime?
+  lockedBy     String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  retries      Int      @default(0)
+  createdAt    DateTime @default(now())
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  @@index([automationId])
+  @@index([status])
+}
+
+model AiProvider {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  type        String   @default("openai_compatible")
+  baseUrl     String
+  apiKey      String?
+  models      String[]
+  timeout     Int      @default(30000)
+  priority    Int      @default(0)
+  isPrimary   Boolean  @default(false)
+  isFallback  Boolean  @default(false)
+  enabled     Boolean  @default(true)
+  maxRetries  Int      @default(2)
+  rateLimit   Int?     @default(60)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId])
+}
+
+/// Consommation IA : coût réel (micro-euros) et crédits débités par source.
+model UsageEvent {
+  id               String   @id @default(cuid())
+  workspaceId      String
+  userId           String?
+  kind             String
+  refId            String?
+  agentSlug        String?
+  provider         String
+  model            String
+  platformKey      Boolean  @default(true)
+  tokens           Int      @default(0)
+  costMicros       Int      @default(0)
+  creditsIncluded  Int      @default(0)
+  creditsPurchased Int      @default(0)
+  creditsOverage   Int      @default(0)
+  /// Crédits pris sur les lots reportés / promotionnels (jamais mélangés avec inclus/achetés).
+  creditsRollover  Int      @default(0)
+  creditsPromo     Int      @default(0)
+  /// platform | byok — un appel BYOK a toujours costMicros = 0 (coût payé par le client à son fournisseur).
+  funding          String   @default("platform")
+  /// Part des crédits correspondant aux frais d'orchestration Kyrionn (BYOK).
+  orchestrationCredits Int  @default(0)
+  reservationId    String?
+  overageBilled    Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, createdAt])
+  @@index([createdAt])
+}
+
+/// Lot de crédits d'origine identifiée : rollover (crédits inclus reportés) ou promo. Les crédits achetés restent
+/// dans Workspace.purchasedCredits (sans expiration) ; les crédits inclus du cycle sont calculés depuis l'offre.
+model CreditLot {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  source         String
+  granted        Int
+  remaining      Int
+  expiresAt      DateTime?
+  cycleKey       String?
+  idempotencyKey String    @unique
+  note           String?
+  createdAt      DateTime  @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, source, expiresAt])
+}
+
+/// Réservation de crédits avant exécution (prévision → réservation → débit réel → libération du reliquat).
+model CreditReservation {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  key            String    @unique
+  credits        Int
+  settledCredits Int       @default(0)
+  status         String    @default("reserved")
+  funding        String    @default("platform")
+  kind           String
+  refId          String?
+  agentSlug      String?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, status])
+}
+
+/// Dépenses internes OBSYR CORP (Abacus, cloud, Ollama/infrastructure…). Jamais de dépense BYOK ici.
+model PlatformCost {
+  id          String   @id @default(cuid())
+  category    String
+  amountCents Int
+  periodStart DateTime
+  periodEnd   DateTime
+  note        String?
+  actorId     String?
+  createdAt   DateTime @default(now())
+  @@index([periodStart])
+}
+
+/// Registre append-only des crédits achetés / offerts / remboursés. idempotencyKey empêche tout double crédit.
+model CreditLedger {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  delta          Int
+  reason         String
+  idempotencyKey String   @unique
+  balanceAfter   Int
+  actorId        String?
+  note           String?
+  createdAt      DateTime @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, createdAt])
+}
+
+/// Encaissements confirmés par Stripe (montants en centimes, jamais en flottants).
+model Payment {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  stripeObjectId String   @unique
+  kind           String
+  plan           String?
+  amountCents    Int
+  feeCents       Int      @default(0)
+  refundedCents  Int      @default(0)
+  currency       String   @default("eur")
+  status         String
+  createdAt      DateTime @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId])
+  @@index([createdAt])
+}
+
+/// Événements webhook déjà traités (idempotence).
+model PaymentEvent {
+  id          String   @id
+  type        String
+  workspaceId String?
+  processedAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String?
+  data      String?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model CancellationFeedback {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  reason      String
+  comment     String?
+  createdAt   DateTime @default(now())
+  @@index([createdAt])
+}
+
+/// Dépenses marketing saisies par l'administrateur (centimes) pour calculer le CAC par canal.
+model MarketingSpend {
+  id         String   @id @default(cuid())
+  channel    String
+  month      String
+  amountCents Int
+  createdAt  DateTime @default(now())
+  @@unique([channel, month])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  workspaceId String
+  type        String
+  title       String
+  message     String
+  read        Boolean  @default(false)
+  data        String?
+  createdAt   DateTime @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([workspaceId])
+}

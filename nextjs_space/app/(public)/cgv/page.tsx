@@ -1,0 +1,19 @@
+import { LegalPage, EDITOR, UPDATED } from '@/components/legal-page'
+
+export const metadata = { title: 'Conditions générales de vente — KYRIONN v1' }
+
+export default function Page() {
+  return (
+    <LegalPage title="Conditions générales de vente (CGV)" updated={UPDATED} sections={[
+      { title: '1. Vendeur', body: [`${EDITOR}.`] },
+      { title: '2. Offres et prix', body: ['Les offres (Free, Starter, Pro, Business, Enterprise), leurs limites et leurs prix sont décrits sur la page Tarifs, qui fait partie intégrante des présentes CGV. Les prix sont exprimés en euros toutes taxes comprises pour les consommateurs. Pour les professionnels de l’Union européenne disposant d’un numéro de TVA valide, l’autoliquidation peut s’appliquer. La TVA est calculée selon le pays de l’acheteur au moment du paiement.', 'L’offre Enterprise fait l’objet d’un devis et d’un contrat distincts.'] },
+      { title: '3. Abonnements', body: ['Les abonnements sont mensuels ou annuels, renouvelés automatiquement à chaque échéance jusqu’à résiliation. Les crédits IA et missions inclus sont renouvelés à chaque période mensuelle et ne sont pas reportés.', 'Changement d’offre : une montée en gamme prend effet immédiatement avec un calcul au prorata ; une baisse de gamme s’applique selon les règles affichées dans le portail de facturation.', 'Essai gratuit : lorsqu’une offre propose un essai (Pro, 14 jours, une seule fois par espace de travail), le moyen de paiement est enregistré à la souscription et le premier prélèvement intervient à la fin de l’essai, sauf résiliation avant cette date. Un rappel est adressé avant la fin de l’essai [À COMPLÉTER : activer l’e-mail de rappel dans Stripe].'] },
+      { title: '4. Packs de crédits et dépassement', body: ['Les packs de crédits sont payés en une fois. Les crédits achetés n’expirent pas tant que le compte est actif et sont consommés après les crédits inclus.', 'Le dépassement est désactivé par défaut. Le client qui l’active fixe un plafond mensuel ; la consommation au-delà des crédits disponibles est facturée au tarif affiché, dans la limite de ce plafond, sur la facture suivante.'] },
+      { title: '5. Paiement', body: ['Le paiement est opéré par Stripe. KYRIONN ne stocke aucune donnée de carte. En cas d’échec de paiement, Stripe procède à de nouvelles tentatives ; l’accès aux fonctionnalités payantes est maintenu pendant cette période puis l’espace repasse sur l’offre Free si le paiement n’aboutit pas. Les factures sont disponibles dans le portail de facturation.'] },
+      { title: '6. Résiliation', body: ['Le client peut résilier à tout moment depuis l’onglet Abonnement, sans frais. La résiliation prend effet à la fin de la période en cours ; aucun prorata n’est remboursé hors cas prévus par la politique de remboursement.'] },
+      { title: '7. Droit de rétractation', body: ['Le consommateur dispose d’un délai de 14 jours à compter de la souscription pour se rétracter (articles L221-18 et suivants du Code de la consommation). En demandant l’accès immédiat au service, il reconnaît que le service commence avant la fin de ce délai ; en cas de rétractation, il reste redevable d’un montant proportionnel au service déjà fourni (article L221-25), conformément à la politique de remboursement. [À VALIDER PAR UN JURISTE : recueil du consentement exprès au paiement et formulaire type de rétractation].'] },
+      { title: '8. Responsabilité', body: ['La responsabilité de l’éditeur est limitée, pour les clients professionnels, au montant payé au cours des douze derniers mois. Aucune limitation ne s’applique en cas de faute lourde ou dolosive ni aux droits impératifs des consommateurs.'] },
+      { title: '9. Litiges', body: ['Droit français. Médiateur de la consommation : [À COMPLÉTER]. Plateforme européenne de règlement en ligne des litiges : https://ec.europa.eu/consumers/odr [À VÉRIFIER : maintien de la plateforme].'] },
+    ]} />
+  )
+}

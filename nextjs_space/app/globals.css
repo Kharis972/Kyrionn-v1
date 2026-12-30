@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 14% 96%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 83% 58%;
+    /* Texte coloré : distinct des fonds pour garder un contraste >= 4,5:1 (WCAG AA) */
+    --primary-text: 262 83% 50%;
+    --destructive-text: 0 74% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 13% 91%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 220 13% 91%;
+    --muted-foreground: 240 4% 38%;
+    --accent: 220 13% 91%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
+    --radius: 0.625rem;
+    --radius-sm: calc(0.625rem - 4px);
+    --radius-lg: calc(0.625rem + 4px);
+    --radius-full: 9999px;
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 1px 3px 0 rgb(0 0 0 / 0.06);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 350ms;
+    --chart-1: 262 83% 58%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 12 76% 61%;
+    --chart-4: 197 37% 24%;
+    --chart-5: 43 74% 66%;
+  }
+
+  .dark {
+    --background: 240 15% 5%;
+    --foreground: 0 0% 95%;
+    --card: 240 12% 9%;
+    --card-foreground: 0 0% 95%;
+    --popover: 240 12% 9%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 263 70% 50%;
+    --primary-text: 262 90% 78%;
+    --destructive-text: 0 90% 74%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 16%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 240 5% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 5% 18%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 18%;
+    --input: 240 5% 18%;
+    --ring: 263 70% 50%;
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.15), 0 1px 2px -1px rgb(0 0 0 / 0.15);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.15);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.25), 0 4px 6px -4px rgb(0 0 0 / 0.15);
+    --chart-1: 263 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  * { border-color: hsl(var(--border)); }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+    color: hsl(var(--primary-text));
+  }
+  /* Un lien dans un paragraphe ne doit pas se distinguer par la seule couleur */
+  p a.text-primary { text-decoration-line: underline; text-underline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  *:hover { scrollbar-color: hsl(var(--border)) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background-color: transparent; }
+  ::-webkit-scrollbar-thumb { background-color: transparent; border-radius: 9999px; }
+  :hover::-webkit-scrollbar-thumb { background-color: hsl(var(--border)); }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.5); }
+}
+
+@layer utilities {
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  .hero-gradient {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% -10%, hsl(262 83% 58% / 0.12), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 0%, hsl(280 80% 60% / 0.08), transparent),
+      radial-gradient(ellipse 40% 30% at 20% 10%, hsl(240 80% 60% / 0.06), transparent);
+  }
+  /* Cartes agents : reflet brillant au survol */
+  .agent-card {
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+  }
+  .agent-card::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .16) 48%, color-mix(in srgb, var(--agent) 35%, transparent) 52%, transparent 70%);
+    transform: translateX(-120%); transition: transform .7s ease;
+  }
+  .agent-card:hover, .agent-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--agent) 65%, transparent);
+    background-color: color-mix(in srgb, var(--agent) 9%, hsl(var(--card)));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--agent) 35%, transparent), 0 0 24px color-mix(in srgb, var(--agent) 40%, transparent), inset 0 0 18px color-mix(in srgb, var(--agent) 14%, transparent);
+  }
+  .agent-card:hover::before, .agent-card:focus-visible::before { transform: translateX(120%); }
+
+  /* Fiche agent façon hologramme */
+  .holo-overlay { animation: holo-fade .25s ease-out; }
+  .holo-panel {
+    color: color-mix(in srgb, var(--holo) 35%, #e6fbff);
+    background:
+      radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--holo) 22%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--holo) 14%, rgb(6 10 20 / .85)), rgb(6 10 20 / .75));
+    border: 1px solid color-mix(in srgb, var(--holo) 60%, transparent);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--holo) 45%, transparent), 0 0 80px color-mix(in srgb, var(--holo) 25%, transparent), inset 0 0 40px color-mix(in srgb, var(--holo) 20%, transparent);
+    backdrop-filter: blur(3px);
+    transform-origin: 50% 100%;
+    animation: holo-materialize .55s cubic-bezier(.2,.9,.3,1.2) both, holo-flicker 6s infinite 0.6s;
+  }
+  .holo-scan {
+    background: repeating-linear-gradient(0deg, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px);
+    mix-blend-mode: screen;
+  }
+  .holo-sweep::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 30%;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--holo) 22%, transparent), transparent);
+    animation: holo-sweep 3.2s linear infinite;
+  }
+  .holo-title { color: #f2fdff; text-shadow: 0 0 8px var(--holo), 0 0 18px color-mix(in srgb, var(--holo) 60%, transparent); }
+  .holo-text { text-shadow: 0 0 6px color-mix(in srgb, var(--holo) 55%, transparent); }
+  .holo-avatar {
+    background: color-mix(in srgb, var(--holo) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--holo) 55%, transparent);
+    box-shadow: inset 0 0 20px color-mix(in srgb, var(--holo) 35%, transparent), 0 0 16px color-mix(in srgb, var(--holo) 35%, transparent);
+    filter: drop-shadow(0 0 6px var(--holo)) saturate(.85);
+  }
+  .holo-field { background: color-mix(in srgb, var(--holo) 10%, transparent); border: 1px solid color-mix(in srgb, var(--holo) 30%, transparent); }
+  .holo-chip { background: color-mix(in srgb, var(--holo) 16%, transparent); border: 1px solid color-mix(in srgb, var(--holo) 50%, transparent); color: #effcff; text-shadow: 0 0 6px var(--holo); }
+  .holo-divider { border-color: color-mix(in srgb, var(--holo) 35%, transparent); }
+  .holo-blink { animation: holo-blink 1.4s steps(2) infinite; }
+  .holo-beam {
+    width: 70%; height: 46px; margin-top: -2px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--holo) 35%, transparent), transparent);
+    clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%);
+    filter: blur(2px); opacity: .7;
+    animation: holo-fade .6s ease-out;
+  }
+  @keyframes holo-materialize {
+    0% { opacity: 0; transform: scaleY(.02) scaleX(.6); filter: brightness(3); }
+    55% { opacity: 1; transform: scaleY(1.04) scaleX(1); filter: brightness(1.6); }
+    100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  }
+  @keyframes holo-flicker { 0%, 91%, 95%, 100% { opacity: 1; } 92% { opacity: .65; } 93% { opacity: .95; } 94% { opacity: .75; } }
+  @keyframes holo-sweep { 0% { top: -30%; } 100% { top: 100%; } }
+  @keyframes holo-blink { 50% { opacity: .2; } }
+  @keyframes holo-fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .holo-panel, .holo-sweep::after, .holo-blink, .agent-card::before { animation: none; transition: none; }
+  }
+  .dark .hero-gradient {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% -10%, hsl(263 70% 50% / 0.25), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 0%, hsl(280 80% 60% / 0.15), transparent),
+      radial-gradient(ellipse 40% 30% at 20% 10%, hsl(240 80% 60% / 0.1), transparent);
+  }
+}

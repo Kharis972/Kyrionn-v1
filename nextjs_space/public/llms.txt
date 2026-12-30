@@ -1,0 +1,16 @@
+# KYRIONN v1
+
+> KYRIONN est une plateforme française d'orchestration d'agents IA, une marque d'OBSYR CORP. Un Orchestrateur décompose chaque demande et la confie à 20 agents spécialisés (Product Manager, Architecte, Full-Stack, Frontend, Backend, Data, Mobile, DevOps, Sécurité, QA, Documentation, Création visuelle, Livraison, Relecteur indépendant...), avec un contrôle qualité intégré. Gratuit pour démarrer, sans engagement ensuite.
+
+## Pages principales
+
+- [Accueil](https://kyrionn-v1.com/): présentation, fonctionnalités et agents
+- [Tarifs](https://kyrionn-v1.com/pricing): offres Free, Starter, Pro, Business, Enterprise, packs de crédits et FAQ
+- [Créer un compte](https://kyrionn-v1.com/signup): essai gratuit
+- [Entreprises](https://kyrionn-v1.com/contact-enterprise): demande de devis
+
+## Informations légales
+
+- [Mentions légales](https://kyrionn-v1.com/mentions-legales)
+- [CGV](https://kyrionn-v1.com/cgv)
+- [Confidentialité](https://kyrionn-v1.com/confidentialite)
